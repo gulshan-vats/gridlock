@@ -1,0 +1,107 @@
+@import "tailwindcss";
+
+@theme {
+  --font-heading: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+}
+
+:root {
+  --bg-main: #090909;
+  --bg-secondary: #111111;
+  --bg-elevated: #181818;
+  --text-primary: #ffffff;
+  --text-secondary: #a3a3a3;
+  --text-muted: #737373;
+  --border-neutral: #292929;
+  --bg-hover: #222222;
+  color-scheme: dark;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background-color: var(--bg-main);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+}
+
+h1,
+h2,
+h3,
+.font-heading {
+  font-family: var(--font-heading);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom minimal dark scrollbars */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #292929;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #3f3f3f;
+}
+
+/* Visually desaturate and darken MapLibre basemap canvas for high-contrast overlays */
+.gridlock-map-canvas .maplibregl-canvas {
+  filter: grayscale(100%) brightness(0.45) contrast(1.18);
+}
+
+.maplibregl-ctrl-attrib {
+  background: rgba(9, 9, 9, 0.72) !important;
+  color: #737373 !important;
+  font-size: 10px !important;
+}
+
+.maplibregl-ctrl-attrib a {
+  color: #a3a3a3 !important;
+}
+
+/* Range input monochromatic styling */
+input[type="range"].gridlock-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  background: #292929;
+  border-radius: 9999px;
+  outline: none;
+}
+
+input[type="range"].gridlock-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 9999px;
+  background: #ffffff;
+  border: 2px solid #090909;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+input[type="range"].gridlock-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+
+input[type="range"].gridlock-slider:disabled::-webkit-slider-thumb {
+  background: #737373;
+  cursor: not-allowed;
+}
