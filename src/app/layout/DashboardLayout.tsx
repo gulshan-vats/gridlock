@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef } from 'react';
 import { MapCanvas } from '../../components/map/MapCanvas';
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog';
 import { SettingsDialog } from '../../components/ui/SettingsDialog';
+import { useSimulation } from '../../hooks/useSimulation';
 import { useAnalyticsStore } from '../../store/analyticsStore';
 import { useRoadStore } from '../../store/roadStore';
 import { useSimulationStore } from '../../store/simulationStore';
@@ -18,6 +19,8 @@ export function DashboardLayout() {
   const renderCallbackRef = useRef<(() => void) | null>(null);
   const flyToTriggerRef = useRef<((coords: LngLat[]) => void) | null>(null);
 
+  const { resetWorker } = useSimulation(vehiclesRef, renderCallbackRef);
+
   const activeDialog = useUIStore((s) => s.activeDialog);
   const setActiveDialog = useUIStore((s) => s.setActiveDialog);
   const setActiveTool = useUIStore((s) => s.setActiveTool);
@@ -32,6 +35,8 @@ export function DashboardLayout() {
   const setStatus = useSimulationStore((s) => s.setStatus);
   const clearSignals = useSimulationStore((s) => s.clearSignals);
   const resetSimulationState = useSimulationStore((s) => s.resetSimulationState);
+  const workerError = useSimulationStore((s) => s.workerError);
+  const setWorkerError = useSimulationStore((s) => s.setWorkerError);
 
   const resetAnalytics = useAnalyticsStore((s) => s.resetAnalytics);
   const logEvent = useAnalyticsStore((s) => s.logEvent);
@@ -52,15 +57,23 @@ export function DashboardLayout() {
 
   const handleConfirmReset = useCallback(() => {
     vehiclesRef.current = [];
+    resetWorker();
     resetSimulationState();
     resetAnalytics();
     renderCallbackRef.current?.();
     logEvent('simulation_reset', 'Simulation reset');
     setActiveDialog(null);
-  }, [logEvent, resetAnalytics, resetSimulationState, setActiveDialog]);
+  }, [
+    logEvent,
+    resetAnalytics,
+    resetSimulationState,
+    resetWorker,
+    setActiveDialog,
+  ]);
 
   const handleConfirmClearRoads = useCallback(() => {
     vehiclesRef.current = [];
+    resetWorker();
     clearRoads();
     clearSignals();
     resetSimulationState();
@@ -72,6 +85,7 @@ export function DashboardLayout() {
     clearSignals,
     resetAnalytics,
     resetSimulationState,
+    resetWorker,
     setActiveDialog,
   ]);
 
@@ -154,6 +168,18 @@ export function DashboardLayout() {
       ref={rootRef}
       className="flex h-screen w-screen flex-col overflow-hidden bg-[#090909] text-white"
     >
+      {workerError && (
+        <div className="flex items-center justify-between border-b border-[#292929] bg-[#181818] px-4 py-1.5 text-xs text-white">
+          <span>Simulation error: {workerError}</span>
+          <button
+            type="button"
+            onClick={() => setWorkerError(null)}
+            className="text-[#A3A3A3] hover:text-white"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
       <TopNavigation
         onStart={handleStart}
         onPause={handlePause}
