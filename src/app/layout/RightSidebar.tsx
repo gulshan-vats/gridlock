@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { ActivityFeed } from '../../components/analytics/ActivityFeed';
+import { ComparisonPanel } from '../../components/analytics/ComparisonPanel';
 import { CongestionChart } from '../../components/analytics/CongestionChart';
 import { MetricCard } from '../../components/analytics/MetricCard';
 import { SpeedChart } from '../../components/analytics/SpeedChart';
@@ -107,7 +108,7 @@ export function RightSidebar({
         {congestionChartSlot ?? <CongestionChart />}
 
         {/* Before / After Comparison */}
-        {comparisonSlot}
+        {comparisonSlot ?? <ComparisonPanel />}
 
         {/* Activity Feed */}
         <ActivityFeed />

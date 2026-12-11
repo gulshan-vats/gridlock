@@ -14,6 +14,7 @@ interface SimulationState {
   spawnRate: number; // 10 - 100 target vehicles
   timeOfDay: TimeOfDayMode;
   signals: TrafficSignal[];
+  signalSyncNonce: number;
   simTimeSeconds: number;
   workerError: string | null;
 
@@ -36,6 +37,7 @@ export const useSimulationStore = create<SimulationState>((set, get) => ({
   spawnRate: 35,
   timeOfDay: 'normal',
   signals: [],
+  signalSyncNonce: 0,
   simTimeSeconds: 0,
   workerError: null,
 
@@ -58,21 +60,33 @@ export const useSimulationStore = create<SimulationState>((set, get) => ({
       state: 'green',
       cycleSeconds: SIGNAL_CYCLE_SECONDS,
     };
-    set({ signals: [...signals, signal] });
+    set((state) => ({
+      signals: [...signals, signal],
+      signalSyncNonce: state.signalSyncNonce + 1,
+    }));
     return signal;
   },
 
   removeSignal: (signalId) =>
     set((state) => ({
       signals: state.signals.filter((s) => s.id !== signalId),
+      signalSyncNonce: state.signalSyncNonce + 1,
     })),
 
-  setSignals: (signals) => set({ signals }),
+  setSignals: (signals) =>
+    set((state) => ({
+      signals,
+      signalSyncNonce: state.signalSyncNonce + 1,
+    })),
 
   updateSignalStates: (signals, simTimeSeconds) =>
     set({ signals, simTimeSeconds }),
 
-  clearSignals: () => set({ signals: [] }),
+  clearSignals: () =>
+    set((state) => ({
+      signals: [],
+      signalSyncNonce: state.signalSyncNonce + 1,
+    })),
 
   setWorkerError: (workerError) => set({ workerError }),
 
@@ -80,6 +94,7 @@ export const useSimulationStore = create<SimulationState>((set, get) => ({
     set((state) => ({
       status: 'idle',
       simTimeSeconds: 0,
+      signalSyncNonce: state.signalSyncNonce + 1,
       signals: state.signals.map((s) => ({
         ...s,
         activeAxis: 'ns',

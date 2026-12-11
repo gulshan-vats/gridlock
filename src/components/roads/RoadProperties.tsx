@@ -1,3 +1,4 @@
+import { motion } from 'framer-motion';
 import { Ban, CheckCircle2, Route, Trash2, X } from 'lucide-react';
 import { useAnalyticsStore } from '../../store/analyticsStore';
 import { useRoadStore } from '../../store/roadStore';
@@ -23,7 +24,12 @@ export function RoadProperties() {
 
   if (selectedSignal) {
     return (
-      <div className="rounded border border-[#292929] bg-[#181818] p-3">
+      <motion.div
+        initial={{ opacity: 0, y: 4 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.15 }}
+        className="rounded border border-[#292929] bg-[#181818] p-3"
+      >
         <div className="flex items-center justify-between">
           <span className="text-[11px] font-medium uppercase tracking-wider text-[#A3A3A3]">
             Signal Inspector
@@ -83,7 +89,7 @@ export function RoadProperties() {
           <Trash2 className="h-3.5 w-3.5" />
           Remove Signal
         </button>
-      </div>
+      </motion.div>
     );
   }
 
@@ -95,7 +101,12 @@ export function RoadProperties() {
   const isClosed = selectedRoad.properties.status === 'Closed';
 
   return (
-    <div className="rounded border border-[#292929] bg-[#181818] p-3">
+    <motion.div
+      initial={{ opacity: 0, y: 4 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.15 }}
+      className="rounded border border-[#292929] bg-[#181818] p-3"
+    >
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-1.5">
           <Route className="h-3.5 w-3.5 text-[#A3A3A3]" />
@@ -208,6 +219,6 @@ export function RoadProperties() {
           </div>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }

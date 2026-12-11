@@ -22,7 +22,7 @@ export function useSimulation(
   const speedMultiplier = useSimulationStore((s) => s.speedMultiplier);
   const spawnRate = useSimulationStore((s) => s.spawnRate);
   const timeOfDay = useSimulationStore((s) => s.timeOfDay);
-  const signals = useSimulationStore((s) => s.signals);
+  const signalSyncNonce = useSimulationStore((s) => s.signalSyncNonce);
   const updateSignalStates = useSimulationStore((s) => s.updateSignalStates);
   const setWorkerError = useSimulationStore((s) => s.setWorkerError);
 
@@ -121,15 +121,13 @@ export function useSimulation(
     });
   }, [postToWorker, spawnRate, speedMultiplier, timeOfDay]);
 
-  // Sync signal list when user adds/removes/loads signals
-  const signalStructureKey = signals.map((s) => `${s.id}:${s.nodeId}`).join('|');
+  // Sync signal list when user adds/removes/loads/resets signals
   useEffect(() => {
     postToWorker({
       type: 'SYNC_SIGNALS',
-      payload: { signals },
+      payload: { signals: useSimulationStore.getState().signals },
     });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [postToWorker, signalStructureKey]);
+  }, [postToWorker, signalSyncNonce]);
 
   const resetWorker = useCallback(() => {
     postToWorker({ type: 'RESET' });

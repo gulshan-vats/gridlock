@@ -9,6 +9,7 @@ import { useSimulationStore } from '../../store/simulationStore';
 import { useUIStore } from '../../store/uiStore';
 import type { LngLat } from '../../types/road';
 import type { VehicleRenderItem } from '../../types/vehicle';
+import { createDemoCityData } from '../../utils/demoCity';
 import { LeftSidebar } from './LeftSidebar';
 import { RightSidebar } from './RightSidebar';
 import { TopNavigation } from './TopNavigation';
@@ -28,6 +29,7 @@ export function DashboardLayout() {
   const setIsFullscreen = useUIStore((s) => s.setIsFullscreen);
 
   const roads = useRoadStore((s) => s.roads);
+  const setRoads = useRoadStore((s) => s.setRoads);
   const clearRoads = useRoadStore((s) => s.clearRoads);
   const undoRoad = useRoadStore((s) => s.undoRoad);
   const toggleRoadStatus = useRoadStore((s) => s.toggleRoadStatus);
@@ -37,6 +39,7 @@ export function DashboardLayout() {
   const setStatus = useSimulationStore((s) => s.setStatus);
   const signals = useSimulationStore((s) => s.signals);
   const addSignal = useSimulationStore((s) => s.addSignal);
+  const setSignals = useSimulationStore((s) => s.setSignals);
   const clearSignals = useSimulationStore((s) => s.clearSignals);
   const resetSimulationState = useSimulationStore((s) => s.resetSimulationState);
   const workerError = useSimulationStore((s) => s.workerError);
@@ -76,6 +79,33 @@ export function DashboardLayout() {
     setStatus('paused');
     logEvent('simulation_paused', 'Simulation paused');
   }, [logEvent, setStatus]);
+
+  const handleLoadDemoCity = useCallback(() => {
+    vehiclesRef.current = [];
+    resetWorker();
+    resetSimulationState();
+    resetAnalytics();
+
+    const { roads: demoRoads, signals: demoSignals, boundsCoords } =
+      createDemoCityData();
+    setRoads(demoRoads);
+    setSignals(demoSignals);
+    setActiveTool('select');
+    renderCallbackRef.current?.();
+    flyToTriggerRef.current?.(boundsCoords);
+    logEvent(
+      'demo_loaded',
+      `Loaded Hyderabad Demo City (${demoRoads.length} roads, ${demoSignals.length} signals)`
+    );
+  }, [
+    logEvent,
+    resetAnalytics,
+    resetSimulationState,
+    resetWorker,
+    setActiveTool,
+    setRoads,
+    setSignals,
+  ]);
 
   const handleTriggerChaos = useCallback(() => {
     const openRoads = roads.filter((r) => r.properties.status === 'Open');
@@ -226,9 +256,7 @@ export function DashboardLayout() {
       <div className="flex min-h-0 flex-1">
         {!isFullscreen && (
           <LeftSidebar
-            onLoadDemoCity={() => {
-              logEvent('demo_loaded', 'Demo city loader coming in Phase 5');
-            }}
+            onLoadDemoCity={handleLoadDemoCity}
             onTriggerChaos={handleTriggerChaos}
           />
         )}
