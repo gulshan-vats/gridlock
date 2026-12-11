@@ -643,7 +643,7 @@ export function MapCanvas({
 
       {/* Map Error State */}
       {mapError && (
-        <div className="absolute left-1/2 top-4 z-30 flex -translate-x-1/2 items-center gap-2 rounded border border-[#292929] bg-[#181818] px-3.5 py-2 text-xs text-white">
+        <div className="absolute bottom-4 right-3 z-30 flex items-center gap-2 rounded border border-[#292929] bg-[#181818] px-3.5 py-2 text-xs text-white">
           <AlertCircle className="h-4 w-4 text-white" />
           <span>{mapError}</span>
         </div>

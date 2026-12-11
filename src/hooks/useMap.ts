@@ -1,5 +1,11 @@
 import { MapboxOverlay } from '@deck.gl/mapbox';
-import { LngLatBounds, Map as MapLibreMap, type IControl } from 'maplibre-gl';
+import {
+  LngLatBounds,
+  Map as MapLibreMap,
+  setWorkerUrl,
+  type IControl,
+} from 'maplibre-gl';
+import maplibreWorkerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
 import type { RefObject } from 'react';
 import { useCallback, useEffect, useRef } from 'react';
 import { useUIStore } from '../store/uiStore';
@@ -8,6 +14,8 @@ import {
   INITIAL_ZOOM,
   MAP_STYLE_URL,
 } from '../utils/constants';
+
+setWorkerUrl(maplibreWorkerUrl);
 
 export function useMap(containerRef: RefObject<HTMLDivElement | null>) {
   const mapRef = useRef<MapLibreMap | null>(null);

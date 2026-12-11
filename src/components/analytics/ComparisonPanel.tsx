@@ -49,7 +49,7 @@ export function ComparisonPanel() {
           ),
         },
         {
-          label: 'Avg Trip Time',
+          label: 'Trip Time',
           before: `${beforeSnapshot.metrics.avgTripTimeSeconds.toFixed(1)}s`,
           after: `${afterSnapshot.metrics.avgTripTimeSeconds.toFixed(1)}s`,
           ...formatDelta(
@@ -71,7 +71,7 @@ export function ComparisonPanel() {
           ),
         },
         {
-          label: 'Heavy Cong.',
+          label: 'Heavy Segs',
           before: `${beforeSnapshot.metrics.congestionDistribution.heavy}`,
           after: `${afterSnapshot.metrics.congestionDistribution.heavy}`,
           ...formatDelta(
@@ -140,7 +140,7 @@ export function ComparisonPanel() {
         </div>
       ) : (
         <div className="mt-2.5 space-y-1">
-          <div className="grid grid-cols-4 border-b border-[#292929] pb-1 text-[10px] font-medium text-[#737373]">
+          <div className="grid grid-cols-[1.2fr_0.9fr_0.9fr_1fr] border-b border-[#292929] pb-1 text-[10px] font-medium text-[#737373]">
             <span>Metric</span>
             <span className="text-right">Before</span>
             <span className="text-right">After</span>
@@ -149,7 +149,7 @@ export function ComparisonPanel() {
           {rows.map((row) => (
             <div
               key={row.label}
-              className="grid grid-cols-4 items-center py-0.5 text-[11px] tabular-nums"
+              className="grid grid-cols-[1.2fr_0.9fr_0.9fr_1fr] items-center py-0.5 text-[11px] tabular-nums"
             >
               <span className="truncate text-[#A3A3A3]">{row.label}</span>
               <span className="text-right text-[#737373]">{row.before}</span>
