@@ -7,10 +7,15 @@ import {
 import { buildRoadGraph } from '../graph/buildGraph';
 import type { RoadGraph } from '../graph/graphTypes';
 import { findRouteAStar } from '../pathfinding/astar';
+import { evaluateVehicleControls } from '../engine/carFollowing';
 import {
   computeEdgeCongestion,
   computeSimulationMetrics,
 } from '../engine/metricsCalculator';
+import {
+  buildSignalLookup,
+  stepTrafficSignals,
+} from '../engine/trafficSignalManager';
 import {
   getEffectiveTargetVehicles,
   pickRandomOpenRoute,
@@ -152,6 +157,10 @@ function reconcileVehiclesWithUpdatedGraph() {
 function stepSimulation(dtSeconds: number) {
   simTimeSeconds += dtSeconds;
 
+  // Advance traffic signals using exact simulation clock
+  signals = stepTrafficSignals(signals, dtSeconds);
+  const signalLookup = buildSignalLookup(signals);
+
   // Trim excess vehicles if user lowered spawn rate slider
   const maxTarget = getEffectiveTargetVehicles(spawnRate, timeOfDay);
   if (vehicles.length > maxTarget) {
@@ -178,6 +187,14 @@ function stepSimulation(dtSeconds: number) {
     }
   }
 
+  // Evaluate car-following & signal stop-line controls before advancing positions
+  const controlDecisions = evaluateVehicleControls(
+    vehicles,
+    graph,
+    signalLookup,
+    simTimeSeconds
+  );
+
   // Advance vehicles along their A* routes
   const updated: SimVehicle[] = [];
   for (const v of vehicles) {
@@ -186,17 +203,30 @@ function stepSimulation(dtSeconds: number) {
       continue;
     }
 
-    const desiredSpeedMps = edge.speedLimitKmh / 3.6;
+    const decision = controlDecisions.get(v.id);
+    const desiredSpeedMps = decision
+      ? decision.targetSpeedMps
+      : edge.speedLimitKmh / 3.6;
+
     const accel = 4.5;
+    const decel = 9.5;
     if (v.speedMps < desiredSpeedMps) {
       v.speedMps = Math.min(desiredSpeedMps, v.speedMps + accel * dtSeconds);
     } else if (v.speedMps > desiredSpeedMps) {
-      v.speedMps = Math.max(desiredSpeedMps, v.speedMps - accel * dtSeconds);
+      v.speedMps = Math.max(desiredSpeedMps, v.speedMps - decel * dtSeconds);
     }
 
-    v.distanceAlongEdge += v.speedMps * dtSeconds;
-    v.state =
-      v.rerouteFlashUntil > simTimeSeconds ? 'Rerouting' : 'Moving';
+    let nextDist = v.distanceAlongEdge + v.speedMps * dtSeconds;
+    if (decision) {
+      nextDist = Math.min(nextDist, decision.maxAdvanceDistance);
+    }
+    v.distanceAlongEdge = Math.max(v.distanceAlongEdge, nextDist);
+
+    v.state = decision
+      ? decision.state
+      : v.rerouteFlashUntil > simTimeSeconds
+        ? 'Rerouting'
+        : 'Moving';
 
     // Advance across edge boundary if reached end
     if (v.distanceAlongEdge >= edge.lengthMeters) {

@@ -228,16 +228,46 @@ export function MapCanvas({
           id: 'gridlock-intersections',
           data: graphSummary.nodes,
           getPosition: (d) => d.position,
-          getRadius: (d) => (d.isIntersection ? 5.5 : 3.5),
+          getRadius: (d) =>
+            activeTool === 'place_signal' && d.isIntersection
+              ? 8
+              : d.isIntersection
+                ? 5.5
+                : 3.5,
           radiusUnits: 'pixels',
           getFillColor: (d) =>
-            d.isIntersection ? [24, 24, 24, 255] : [60, 60, 60, 220],
+            activeTool === 'place_signal' && d.isIntersection
+              ? [255, 255, 255, 60]
+              : d.isIntersection
+                ? [24, 24, 24, 255]
+                : [60, 60, 60, 220],
           getLineColor: (d) =>
-            d.isIntersection ? [220, 220, 220, 230] : [130, 130, 130, 180],
+            activeTool === 'place_signal' && d.isIntersection
+              ? [255, 255, 255, 255]
+              : d.isIntersection
+                ? [220, 220, 220, 230]
+                : [130, 130, 130, 180],
           lineWidthUnits: 'pixels',
-          getLineWidth: 1.5,
+          getLineWidth: activeTool === 'place_signal' ? 2 : 1.5,
           stroked: true,
           pickable: activeTool === 'place_signal',
+          onClick: (info) => {
+            if (
+              activeTool === 'place_signal' &&
+              info.object &&
+              info.object.isIntersection
+            ) {
+              onPlaceSignalAtNode(info.object.id, info.object.position);
+              return true;
+            }
+            return false;
+          },
+          updateTriggers: {
+            getRadius: [activeTool],
+            getFillColor: [activeTool],
+            getLineColor: [activeTool],
+            getLineWidth: [activeTool],
+          },
         })
       );
     }
@@ -404,6 +434,7 @@ export function MapCanvas({
     graphSummary,
     hoverPoint,
     layers,
+    onPlaceSignalAtNode,
     overlayRef,
     roads,
     selectRoad,

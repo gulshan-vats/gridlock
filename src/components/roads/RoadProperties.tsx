@@ -55,7 +55,7 @@ export function RoadProperties() {
                     : 'border border-white bg-transparent'
                 }`}
               />
-              {selectedSignal.state === 'green' ? 'GREEN (N/S)' : 'RED (N/S)'}
+              {selectedSignal.state === 'green' ? 'GREEN' : 'RED'}
             </span>
           </div>
           <div className="flex items-center justify-between">

@@ -33,13 +33,33 @@ export function DashboardLayout() {
 
   const status = useSimulationStore((s) => s.status);
   const setStatus = useSimulationStore((s) => s.setStatus);
+  const signals = useSimulationStore((s) => s.signals);
+  const addSignal = useSimulationStore((s) => s.addSignal);
   const clearSignals = useSimulationStore((s) => s.clearSignals);
   const resetSimulationState = useSimulationStore((s) => s.resetSimulationState);
   const workerError = useSimulationStore((s) => s.workerError);
   const setWorkerError = useSimulationStore((s) => s.setWorkerError);
 
+  const selectSignal = useRoadStore((s) => s.selectSignal);
+
   const resetAnalytics = useAnalyticsStore((s) => s.resetAnalytics);
   const logEvent = useAnalyticsStore((s) => s.logEvent);
+
+  const handlePlaceSignalAtNode = useCallback(
+    (nodeId: string, position: LngLat) => {
+      const existing = signals.find((s) => s.nodeId === nodeId);
+      if (existing) {
+        selectSignal(existing.id);
+        return;
+      }
+      const created = addSignal(nodeId, position);
+      if (created) {
+        selectSignal(created.id);
+        logEvent('signal_placed', `Traffic signal ${created.id} placed at intersection`);
+      }
+    },
+    [addSignal, logEvent, selectSignal, signals]
+  );
 
   const handleRegisterRender = useCallback((cb: () => void) => {
     renderCallbackRef.current = cb;
@@ -202,9 +222,7 @@ export function DashboardLayout() {
         <MapCanvas
           vehiclesRef={vehiclesRef}
           onRegisterRenderCallback={handleRegisterRender}
-          onPlaceSignalAtNode={() => {
-            // Wired in Phase 3
-          }}
+          onPlaceSignalAtNode={handlePlaceSignalAtNode}
           flyToTriggerRef={flyToTriggerRef}
         />
 
