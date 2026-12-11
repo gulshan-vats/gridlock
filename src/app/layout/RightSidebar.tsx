@@ -1,5 +1,4 @@
 import {
-  Activity,
   Car,
   ChevronLeft,
   ChevronRight,
@@ -7,13 +6,15 @@ import {
   Timer,
   TrafficCone,
 } from 'lucide-react';
+import type { ReactNode } from 'react';
 import { ActivityFeed } from '../../components/analytics/ActivityFeed';
+import { CongestionChart } from '../../components/analytics/CongestionChart';
 import { MetricCard } from '../../components/analytics/MetricCard';
+import { SpeedChart } from '../../components/analytics/SpeedChart';
 import { RoadProperties } from '../../components/roads/RoadProperties';
 import { Tooltip } from '../../components/ui/Tooltip';
 import { useAnalyticsStore } from '../../store/analyticsStore';
 import { useUIStore } from '../../store/uiStore';
-import type { ReactNode } from 'react';
 
 interface RightSidebarProps {
   speedChartSlot?: ReactNode;
@@ -100,57 +101,10 @@ export function RightSidebar({
         <RoadProperties />
 
         {/* Average Speed Chart */}
-        {speedChartSlot ?? (
-          <div className="rounded border border-[#292929] bg-[#181818] p-3">
-            <div className="flex items-center justify-between">
-              <h3 className="font-heading text-xs font-semibold uppercase tracking-wider text-[#A3A3A3]">
-                Average Speed (60s)
-              </h3>
-              <Activity className="h-3.5 w-3.5 text-[#737373]" />
-            </div>
-            <div className="mt-3 flex h-28 items-center justify-center rounded border border-dashed border-[#292929] bg-[#111111] text-[11px] text-[#737373]">
-              Start simulation to stream speed telemetry
-            </div>
-          </div>
-        )}
+        {speedChartSlot ?? <SpeedChart />}
 
         {/* Congestion Distribution + Heatmap Legend */}
-        {congestionChartSlot ?? (
-          <div className="rounded border border-[#292929] bg-[#181818] p-3">
-            <h3 className="font-heading text-xs font-semibold uppercase tracking-wider text-[#A3A3A3]">
-              Congestion & Legend
-            </h3>
-            <div className="mt-2.5 space-y-1.5 text-[11px]">
-              <div className="flex items-center justify-between">
-                <span className="flex items-center gap-2 text-[#A3A3A3]">
-                  <span className="h-2 w-4 rounded-sm bg-[#666666]" />
-                  Smooth traffic
-                </span>
-                <span className="tabular-nums text-white">
-                  {metrics.congestionDistribution.smooth}
-                </span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="flex items-center gap-2 text-[#A3A3A3]">
-                  <span className="h-2 w-4 rounded-sm bg-[#A3A3A3]" />
-                  Moderate congestion
-                </span>
-                <span className="tabular-nums text-white">
-                  {metrics.congestionDistribution.moderate}
-                </span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="flex items-center gap-2 text-[#A3A3A3]">
-                  <span className="h-2 w-4 rounded-sm bg-white" />
-                  Heavy congestion
-                </span>
-                <span className="tabular-nums text-white">
-                  {metrics.congestionDistribution.heavy}
-                </span>
-              </div>
-            </div>
-          </div>
-        )}
+        {congestionChartSlot ?? <CongestionChart />}
 
         {/* Before / After Comparison */}
         {comparisonSlot}

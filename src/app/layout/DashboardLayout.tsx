@@ -30,6 +30,8 @@ export function DashboardLayout() {
   const roads = useRoadStore((s) => s.roads);
   const clearRoads = useRoadStore((s) => s.clearRoads);
   const undoRoad = useRoadStore((s) => s.undoRoad);
+  const toggleRoadStatus = useRoadStore((s) => s.toggleRoadStatus);
+  const selectRoad = useRoadStore((s) => s.selectRoad);
 
   const status = useSimulationStore((s) => s.status);
   const setStatus = useSimulationStore((s) => s.setStatus);
@@ -74,6 +76,20 @@ export function DashboardLayout() {
     setStatus('paused');
     logEvent('simulation_paused', 'Simulation paused');
   }, [logEvent, setStatus]);
+
+  const handleTriggerChaos = useCallback(() => {
+    const openRoads = roads.filter((r) => r.properties.status === 'Open');
+    if (openRoads.length === 0) return;
+    const victim = openRoads[Math.floor(Math.random() * openRoads.length)];
+    const updated = toggleRoadStatus(victim.properties.id);
+    if (updated) {
+      selectRoad(updated.properties.id);
+      logEvent(
+        'road_closed',
+        `Chaos Mode closed ${updated.properties.name}`
+      );
+    }
+  }, [logEvent, roads, selectRoad, toggleRoadStatus]);
 
   const handleConfirmReset = useCallback(() => {
     vehiclesRef.current = [];
@@ -213,9 +229,7 @@ export function DashboardLayout() {
             onLoadDemoCity={() => {
               logEvent('demo_loaded', 'Demo city loader coming in Phase 5');
             }}
-            onTriggerChaos={() => {
-              logEvent('road_closed', 'Chaos mode wiring in Phase 4');
-            }}
+            onTriggerChaos={handleTriggerChaos}
           />
         )}
 

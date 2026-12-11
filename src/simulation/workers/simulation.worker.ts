@@ -8,10 +8,8 @@ import { buildRoadGraph } from '../graph/buildGraph';
 import type { RoadGraph } from '../graph/graphTypes';
 import { findRouteAStar } from '../pathfinding/astar';
 import { evaluateVehicleControls } from '../engine/carFollowing';
-import {
-  computeEdgeCongestion,
-  computeSimulationMetrics,
-} from '../engine/metricsCalculator';
+import { computeEdgeCongestion } from '../engine/congestionCalculator';
+import { computeSimulationMetrics } from '../engine/metricsCalculator';
 import {
   buildSignalLookup,
   stepTrafficSignals,
@@ -50,6 +48,7 @@ let completedTripDurations: number[] = [];
 let spawnCooldownSeconds = 0;
 let lastMetricsEmitMs = 0;
 let timerHandle: ReturnType<typeof setInterval> | null = null;
+const lastCongestionAlertByRoad = new Map<string, number>();
 
 function post(msg: WorkerToMainMessage) {
   self.postMessage(msg);
@@ -299,6 +298,29 @@ function emitFrameAndMetrics(forceMetrics = false) {
       graph,
       vehicles
     );
+
+    const congestionEvents: ActivityEvent[] = [];
+    for (const ec of edgeCongestion) {
+      if (ec.level === 'heavy') {
+        const lastAlert = lastCongestionAlertByRoad.get(ec.roadId) ?? 0;
+        if (now - lastAlert > 8000) {
+          lastCongestionAlertByRoad.set(ec.roadId, now);
+          const roadName =
+            roads.find((r) => r.properties.id === ec.roadId)?.properties.name ??
+            'Road segment';
+          congestionEvents.push(
+            makeEvent(
+              'congestion_detected',
+              `Heavy congestion on ${roadName} (${ec.avgSpeedKmh.toFixed(0)} km/h)`
+            )
+          );
+        }
+      }
+    }
+    if (congestionEvents.length > 0) {
+      post({ type: 'SIM_EVENTS', payload: { events: congestionEvents.slice(0, 2) } });
+    }
+
     const metrics = computeSimulationMetrics(
       vehicles,
       completedTripDurations,
